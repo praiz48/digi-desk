@@ -41,16 +41,16 @@ export default function TabTwoScreen() {
       <ThemedView style={styles.container}>
         <ThemedView style={styles.titleContainer}>
           <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
+          <ThemedText style={styles.centerText} themeColor="onSurfaceVariant">
             This starter app includes example{"\n"}code to help you get started.
           </ThemedText>
 
           <ExternalLink href="https://docs.expo.dev" asChild>
             <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
+              <ThemedView type="surfaceContainer" style={styles.linkButton}>
                 <ThemedText type="link">Expo documentation</ThemedText>
                 <SymbolView
-                  tintColor={theme.text}
+                  tintColor={theme.onSurface}
                   name={{
                     ios: "arrow.up.right.square",
                     android: "link",
@@ -82,7 +82,7 @@ export default function TabTwoScreen() {
 
           <Collapsible title="Android, iOS, and web support">
             <ThemedView
-              type="backgroundElement"
+              type="surfaceContainer"
               style={styles.collapsibleContent}
             >
               <ThemedText type="small">
@@ -197,3 +197,5 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
 });
+
+

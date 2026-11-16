@@ -15,8 +15,8 @@ export function HintRow({ title = 'Try editing', hint = 'app/index.tsx' }: HintR
   return (
     <View style={styles.stepRow}>
       <ThemedText type="small">{title}</ThemedText>
-      <ThemedView type="backgroundSelected" style={styles.codeSnippet}>
-        <ThemedText themeColor="textSecondary">{hint}</ThemedText>
+      <ThemedView type="surfaceContainerHigh" style={styles.codeSnippet}>
+        <ThemedText themeColor="onSurfaceVariant">{hint}</ThemedText>
       </ThemedView>
     </View>
   );
@@ -33,3 +33,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
   },
 });
+
+

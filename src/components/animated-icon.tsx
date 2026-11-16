@@ -1,9 +1,12 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+
+import { Colors } from '@/constants/theme';
 
 const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
 const DURATION = 600;
@@ -95,16 +98,31 @@ const glowKeyframe = new Keyframe({
   },
 });
 
-export function AnimatedIcon() {
+const ICON_NAME = { ios: 'desktopcomputer', android: 'computer', web: 'computer' } as const;
+
+export function AnimatedIcon({ size = 128 }: { size?: number }) {
+  const scale = size / 128;
+  const glowSize = 201 * scale;
+
   return (
-    <View style={styles.iconContainer}>
-      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
-        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
+    <View style={[styles.iconContainer, { width: size, height: size }]}>
+      <Animated.View
+        entering={glowKeyframe.duration(60 * 1000 * 4)}
+        style={[styles.glow, { width: glowSize, height: glowSize }]}>
+        <Image style={styles.glowImage} source={require('@/assets/images/logo-glow.png')} />
       </Animated.View>
 
-      <Animated.View entering={keyframe.duration(DURATION)} style={styles.background} />
+      <Animated.View
+        entering={keyframe.duration(DURATION)}
+        style={[styles.background, { width: size, height: size, borderRadius: size * 0.31 }]}
+      />
       <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
-        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
+        <SymbolView
+          name={ICON_NAME}
+          size={Math.round(size * 0.44)}
+          weight="semibold"
+          tintColor={Colors.onPrimary}
+        />
       </Animated.View>
     </View>
   );
@@ -116,15 +134,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   glow: {
-    width: 201,
-    height: 201,
     position: 'absolute',
+  },
+  glowImage: {
+    width: '100%',
+    height: '100%',
   },
   iconContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 128,
-    height: 128,
     zIndex: 100,
   },
   image: {
@@ -132,10 +150,7 @@ const styles = StyleSheet.create({
     height: 71,
   },
   background: {
-    borderRadius: 40,
-    experimental_backgroundImage: `linear-gradient(180deg, #3C9FFE, #0274DF)`,
-    width: 128,
-    height: 128,
+    experimental_backgroundImage: `linear-gradient(180deg, ${Colors.primaryContainer}, ${Colors.primary})`,
     position: 'absolute',
   },
   splashOverlay: {
@@ -146,3 +161,4 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
 });
+

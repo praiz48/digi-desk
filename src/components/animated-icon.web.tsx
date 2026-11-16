@@ -1,9 +1,12 @@
 import { Image } from 'expo-image';
+import { SymbolView } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Keyframe, Easing } from 'react-native-reanimated';
 
-import classes from './animated-icon.module.css';
+import { Colors } from '@/constants/theme';
+
 const DURATION = 300;
+const ICON_NAME = { ios: 'desktopcomputer', android: 'computer', web: 'computer' } as const;
 
 export function AnimatedSplashOverlay() {
   return null;
@@ -54,55 +57,61 @@ const glowKeyframe = new Keyframe({
   },
 });
 
-export function AnimatedIcon() {
+export function AnimatedIcon({ size = 128 }: { size?: number }) {
+  const glowSize = (201 * size) / 128;
+
   return (
-    <View style={styles.iconContainer}>
-      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
-        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
+    <View style={[styles.iconContainer, { width: size, height: size }]}>
+      <Animated.View
+        entering={glowKeyframe.duration(60 * 1000 * 4)}
+        style={[styles.glow, { width: glowSize, height: glowSize }]}>
+        <Image style={styles.glowImage} source={require('@/assets/images/logo-glow.png')} />
       </Animated.View>
 
-      <Animated.View style={styles.background} entering={keyframe.duration(DURATION)}>
-        <div className={classes.expoLogoBackground} />
-      </Animated.View>
+      <Animated.View
+        style={[
+          styles.background,
+          {
+            width: size,
+            height: size,
+            borderRadius: size * 0.31,
+            backgroundColor: Colors.primary,
+            experimental_backgroundImage: `linear-gradient(180deg, ${Colors.primaryContainer}, ${Colors.primary})`,
+          },
+        ]}
+        entering={keyframe.duration(DURATION)}
+      />
 
       <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
-        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
+        <SymbolView
+          name={ICON_NAME}
+          size={Math.round(size * 0.44)}
+          weight="semibold"
+          tintColor={Colors.onPrimary}
+        />
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    width: '100%',
-    zIndex: 1000,
-    position: 'absolute',
-    top: 128 / 2 + 138,
-  },
   imageContainer: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   glow: {
-    width: 201,
-    height: 201,
     position: 'absolute',
+  },
+  glowImage: {
+    width: '100%',
+    height: '100%',
   },
   iconContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 128,
-    height: 128,
-  },
-  image: {
-    position: 'absolute',
-    width: 76,
-    height: 71,
   },
   background: {
-    width: 128,
-    height: 128,
     position: 'absolute',
   },
 });
+
