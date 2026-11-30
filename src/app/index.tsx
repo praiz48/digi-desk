@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
+import { useTaskActions } from '@/hooks/use-task-actions';
 import { useTheme } from '@/hooks/use-theme';
 import { formatHeaderDate, getGreeting, isOverdue, isToday } from '@/lib/dates';
 import { useNoteStore } from '@/store/noteStore';
@@ -27,7 +28,7 @@ const newNoteIcon = { ios: 'square.and.pencil', android: 'edit_note', web: 'edit
 export default function HomeScreen() {
   const theme = useTheme();
   const tasks = useTaskStore((state) => state.tasks);
-  const toggleTask = useTaskStore((state) => state.toggleTask);
+  const { toggleTask } = useTaskActions();
   const notes = useNoteStore((state) => state.notes);
 
   const now = useNow();

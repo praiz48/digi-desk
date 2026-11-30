@@ -25,6 +25,7 @@ export const useTaskStore = create<TaskState>()(
           notes: input.notes?.trim() || undefined,
           priority: input.priority ?? 'normal',
           dueAt: input.dueAt,
+          reminderAt: input.reminderAt,
           done: false,
           createdAt: Date.now(),
         };
