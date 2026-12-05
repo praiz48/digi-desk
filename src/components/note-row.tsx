@@ -6,6 +6,7 @@ import { ThemedText } from './themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatRelativeUpdate } from '@/lib/dates';
+import { getNotePalette } from '@/lib/note-colors';
 import type { Note } from '@/types/note';
 
 type NoteRowProps = {
@@ -15,6 +16,7 @@ type NoteRowProps = {
 
 export function NoteRow({ note, onPress }: NoteRowProps) {
   const theme = useTheme();
+  const palette = getNotePalette(note.id);
 
   return (
     <Pressable
@@ -23,6 +25,12 @@ export function NoteRow({ note, onPress }: NoteRowProps) {
       style={({ pressed }) => [styles.row, pressed && onPress ? styles.pressed : null]}>
       <View style={styles.body}>
         <View style={styles.titleRow}>
+          <View
+            style={[
+              styles.swatch,
+              { backgroundColor: palette.background, borderColor: palette.border },
+            ]}
+          />
           {note.pinned ? (
             <SymbolView
               name={{ ios: 'pin.fill', android: 'push_pin', web: 'push_pin' }}
@@ -64,6 +72,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
+  },
+  swatch: {
+    width: 10,
+    height: 10,
+    borderRadius: 3,
+    borderWidth: 1,
   },
   title: {
     flexShrink: 1,

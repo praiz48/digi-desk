@@ -5,6 +5,8 @@ import { createJSONStorage, type StateStorage } from 'zustand/middleware';
 export const StorageKeys = {
   tasks: 'digidesk.tasks.v1',
   notes: 'digidesk.notes.v1',
+  widgetBindings: 'digidesk.widget-bindings.v1',
+  pendingWidgetNote: 'digidesk.widget-pending-note.v1',
 } as const;
 
 /**
