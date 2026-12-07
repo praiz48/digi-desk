@@ -1,3 +1,5 @@
+"use no memo";
+
 import type { WidgetInfo } from 'react-native-android-widget';
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 
