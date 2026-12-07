@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -28,7 +28,12 @@ import {
   startOfToday,
   withTimeOfDay,
 } from '@/lib/dates';
-import { notificationsSupported } from '@/lib/notifications';
+import {
+  getExactAlarmPermission,
+  notificationsSupported,
+  requestExactAlarmPermission,
+} from '@/lib/notifications';
+import { syncTaskReminders } from '@/lib/reminder-sync';
 import type { Task } from '@/types/task';
 
 const REMINDER_STEP = 5 * 60 * 1000;
@@ -68,8 +73,23 @@ export function TaskEditor({ task, onSubmit, onClose }: TaskEditorProps) {
     () => task?.reminderAt ?? openedAt + REMINDER_STEP
   );
   const [saving, setSaving] = useState(false);
+  const [exactAlarmGranted, setExactAlarmGranted] = useState<boolean | null>(null);
+  const [requestingExactAlarm, setRequestingExactAlarm] = useState(false);
 
   const supportsReminders = notificationsSupported();
+
+  useEffect(() => {
+    if (!supportsReminders || Platform.OS !== 'android') return;
+
+    let active = true;
+    void getExactAlarmPermission().then((granted) => {
+      if (active) setExactAlarmGranted(granted);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [supportsReminders]);
 
   const days: number[] = [];
   const firstDay = startOfToday(openedAt);
@@ -103,6 +123,20 @@ export function TaskEditor({ task, onSubmit, onClose }: TaskEditorProps) {
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAllowExactAlarms = async () => {
+    if (requestingExactAlarm) return;
+    setRequestingExactAlarm(true);
+    try {
+      const granted = await requestExactAlarmPermission();
+      setExactAlarmGranted(granted);
+      if (granted) {
+        await syncTaskReminders();
+      }
+    } finally {
+      setRequestingExactAlarm(false);
     }
   };
 
@@ -258,6 +292,33 @@ export function TaskEditor({ task, onSubmit, onClose }: TaskEditorProps) {
                           <ThemedText type="small" themeColor="error">
                             Pick a reminder time in the future.
                           </ThemedText>
+                        ) : null}
+
+                        {Platform.OS === 'android' && exactAlarmGranted === false ? (
+                          <ThemedView type="errorContainer" style={styles.permissionWarning}>
+                            <View style={styles.permissionWarningText}>
+                              <ThemedText type="smallBold" themeColor="onErrorContainer">
+                                Reminders may be late
+                              </ThemedText>
+                              <ThemedText type="small" themeColor="onErrorContainer">
+                                Allow “Alarms & reminders” so Android can deliver them on time.
+                              </ThemedText>
+                            </View>
+
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityState={{ disabled: requestingExactAlarm }}
+                              disabled={requestingExactAlarm}
+                              onPress={handleAllowExactAlarms}
+                              style={({ pressed }) => [
+                                styles.permissionAction,
+                                pressed && styles.pressed,
+                              ]}>
+                              <ThemedText type="smallBold" themeColor="primary">
+                                {requestingExactAlarm ? 'Opening…' : 'Allow'}
+                              </ThemedText>
+                            </Pressable>
+                          </ThemedView>
                         ) : null}
                       </>
                     ) : null}
@@ -480,6 +541,21 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  permissionWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
+  },
+  permissionWarningText: {
+    flex: 1,
+    gap: Spacing.half,
+  },
+  permissionAction: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
   },
   stepperValue: {
     flex: 1,

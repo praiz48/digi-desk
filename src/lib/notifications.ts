@@ -73,6 +73,35 @@ export async function ensureReminderPermission() {
   }
 }
 
+/**
+ * Android 14+ denies exact alarms by default. Without this special access,
+ * notifications are scheduled as best-effort and Android can batch/delay them.
+ */
+export async function getExactAlarmPermission() {
+  const Notifications = await getNotifications();
+  if (!Notifications || Platform.OS !== 'android') return true;
+
+  try {
+    const permission = await Notifications.getExactAlarmPermissionsAsync();
+    return permission.granted;
+  } catch {
+    return false;
+  }
+}
+
+/** Opens the Android "Alarms & reminders" settings screen. */
+export async function requestExactAlarmPermission() {
+  const Notifications = await getNotifications();
+  if (!Notifications || Platform.OS !== 'android') return true;
+
+  try {
+    const permission = await Notifications.requestExactAlarmPermissionsAsync();
+    return permission.granted;
+  } catch {
+    return false;
+  }
+}
+
 type ScheduleReminderInput = {
   title: string;
   body?: string;
@@ -98,6 +127,8 @@ export async function scheduleTaskReminder({ title, body, at }: ScheduleReminder
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: new Date(at),
         channelId: CHANNEL_ID,
+        // Best-effort uses an exact alarm once the user grants SCHEDULE_EXACT_ALARM.
+        delivery: 'bestEffort',
       },
     });
   } catch {
