@@ -1,6 +1,14 @@
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  ToastAndroid,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
@@ -10,6 +18,7 @@ import { NoteEditor, type NoteDraft } from '@/components/note-editor';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { WidgetHelpSheet } from '@/components/widget-help-sheet';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { removeWidgetBindingsForNote } from '@/lib/widget-bindings';
@@ -39,6 +48,7 @@ export default function NotesScreen() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<Note | null>(null);
   const [menuNote, setMenuNote] = useState<Note | null>(null);
+  const [widgetHelpOpen, setWidgetHelpOpen] = useState(false);
 
   const ordered = useMemo(
     () =>
@@ -111,18 +121,21 @@ export default function NotesScreen() {
     if (!isStickyWidgetSupported()) {
       Alert.alert(
         'Widgets need the Android app',
-        'Home screen widgets are available in the Android development build.'
+        'Home screen widgets are available in the Android app.'
       );
       return;
     }
 
     const accepted = await pinStickyNote(note.id);
-    if (!accepted) {
-      Alert.alert(
-        'Add the widget manually',
-        'Your launcher did not open the pin dialog. Long-press your home screen, choose Widgets, then pick Digi Desk → Sticky note.'
+    if (accepted) {
+      ToastAndroid.show(
+        'Check your home screen. If nothing appeared, add the widget from your Widgets menu.',
+        ToastAndroid.LONG
       );
+      return;
     }
+
+    setWidgetHelpOpen(true);
   };
 
   const fabBottom =
@@ -223,6 +236,7 @@ export default function NotesScreen() {
               : undefined
           }
           onAddToHome={isStickyWidgetSupported() ? handleAddToHome : undefined}
+          onShowWidgetHelp={() => setWidgetHelpOpen(true)}
           onClose={closeEditor}
         />
       ) : null}
@@ -233,9 +247,14 @@ export default function NotesScreen() {
           canPinToHome={isStickyWidgetSupported()}
           onTogglePin={handleTogglePin}
           onAddToHome={handleAddToHome}
+          onShowWidgetHelp={() => setWidgetHelpOpen(true)}
           onDelete={requestDelete}
           onClose={() => setMenuNote(null)}
         />
+      ) : null}
+
+      {widgetHelpOpen ? (
+        <WidgetHelpSheet visible onClose={() => setWidgetHelpOpen(false)} />
       ) : null}
     </View>
   );

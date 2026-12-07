@@ -16,6 +16,7 @@ type NoteActionSheetProps = {
   canPinToHome: boolean;
   onTogglePin: (note: Note) => void;
   onAddToHome: (note: Note) => void;
+  onShowWidgetHelp: () => void;
   onDelete: (note: Note) => void;
   onClose: () => void;
 };
@@ -25,6 +26,7 @@ export function NoteActionSheet({
   canPinToHome,
   onTogglePin,
   onAddToHome,
+  onShowWidgetHelp,
   onDelete,
   onClose,
 }: NoteActionSheetProps) {
@@ -74,14 +76,31 @@ export function NoteActionSheet({
           />
 
           {canPinToHome ? (
-            <ActionRow
-              icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
-              label="Add to home screen"
-              onPress={() => {
-                onClose();
-                onAddToHome(note);
-              }}
-            />
+            <>
+              <ActionRow
+                icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
+                label="Add to home screen"
+                onPress={() => {
+                  onClose();
+                  onAddToHome(note);
+                }}
+              />
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  onClose();
+                  onShowWidgetHelp();
+                }}
+                style={({ pressed }) => [styles.widgetHint, pressed && styles.pressed]}>
+                <ThemedText type="small" themeColor="onSurfaceVariant">
+                  No prompt appeared?{' '}
+                  <ThemedText type="smallBold" themeColor="primary">
+                    Show steps
+                  </ThemedText>
+                </ThemedText>
+              </Pressable>
+            </>
           ) : null}
 
           <ActionRow
@@ -186,6 +205,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.one,
     borderRadius: Spacing.three,
+  },
+  widgetHint: {
+    paddingHorizontal: Spacing.one,
+    paddingBottom: Spacing.two,
   },
   cancel: {
     marginTop: Spacing.two,

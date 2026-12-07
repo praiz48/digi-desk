@@ -13,8 +13,8 @@ type PendingWidgetNote = {
   at: number;
 };
 
-/** A pending pin is only trusted briefly, in case the launcher was cancelled. */
-const PENDING_NOTE_TTL = 3 * 60 * 1000;
+/** A pending pin is trusted briefly, in case the launcher was cancelled. */
+const PENDING_NOTE_TTL = 15 * 60 * 1000;
 
 async function readBindings(): Promise<BindingMap> {
   try {

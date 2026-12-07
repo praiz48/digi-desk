@@ -32,10 +32,18 @@ type NoteEditorProps = {
   onSubmit: (draft: NoteDraft) => void | Promise<void>;
   onDelete?: (note: Note) => void;
   onAddToHome?: (note: Note) => void | Promise<void>;
+  onShowWidgetHelp?: () => void;
   onClose: () => void;
 };
 
-export function NoteEditor({ note, onSubmit, onDelete, onAddToHome, onClose }: NoteEditorProps) {
+export function NoteEditor({
+  note,
+  onSubmit,
+  onDelete,
+  onAddToHome,
+  onShowWidgetHelp,
+  onClose,
+}: NoteEditorProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const palette = getNotePalette(note?.id ?? 'new-note');
@@ -191,22 +199,40 @@ export function NoteEditor({ note, onSubmit, onDelete, onAddToHome, onClose }: N
 
             <View style={styles.footerArea}>
               {note && onAddToHome ? (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={pinning}
-                  onPress={handlePin}
-                  style={({ pressed }) => pressed && styles.pressed}>
-                  <ThemedView type="surfaceContainer" style={styles.homeButton}>
-                    <SymbolView
-                      name={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
-                      size={18}
-                      tintColor={theme.primary}
-                    />
-                    <ThemedText type="smallBold" themeColor="primary">
-                      {pinning ? 'Opening launcher…' : 'Add to home screen'}
+                <View style={styles.homeArea}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={pinning}
+                    onPress={handlePin}
+                    style={({ pressed }) => pressed && styles.pressed}>
+                    <ThemedView type="surfaceContainer" style={styles.homeButton}>
+                      <SymbolView
+                        name={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
+                        size={18}
+                        tintColor={theme.primary}
+                      />
+                      <ThemedText type="smallBold" themeColor="primary">
+                        {pinning ? 'Opening launcher…' : 'Add to home screen'}
+                      </ThemedText>
+                    </ThemedView>
+                  </Pressable>
+
+                  <View style={styles.homeHint}>
+                    <ThemedText type="small" themeColor="onSurfaceVariant">
+                      If no prompt appears, add it from your home screen’s Widgets menu.
                     </ThemedText>
-                  </ThemedView>
-                </Pressable>
+                    {onShowWidgetHelp ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={onShowWidgetHelp}
+                        style={({ pressed }) => pressed && styles.pressed}>
+                        <ThemedText type="smallBold" themeColor="primary">
+                          Show steps
+                        </ThemedText>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </View>
               ) : null}
 
               <View style={styles.footer}>
@@ -331,6 +357,9 @@ const styles = StyleSheet.create({
   footerArea: {
     gap: Spacing.two,
   },
+  homeArea: {
+    gap: Spacing.one,
+  },
   homeButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -338,6 +367,14 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingVertical: Spacing.three,
     borderRadius: Spacing.four,
+  },
+  homeHint: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.one,
+    paddingHorizontal: Spacing.two,
   },
   footer: {
     flexDirection: 'row',
